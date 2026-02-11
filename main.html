@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+
+<!-- ==================================================
+  (1) AQUÍ PUEDES CAMBIAR EL TÍTULO
+  → Aparece en la pestaña del navegador
+================================================== -->
+<title>CONFIGURADORES DE MATE</title>
+
+<style>
+body{
+  font-family:Arial, sans-serif;
+  background:#f2f2f2;
+}
+.container{
+  max-width:800px;
+  margin:40px auto;
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+h1{text-align:center;}
+h2{
+  text-align:center;
+  font-weight:normal;
+  font-size:18px;
+  margin-bottom:20px;
+}
+#timer{
+  text-align:center;
+  font-size:22px;
+  margin-bottom:15px;
+}
+img{
+  width:100%;
+  max-height:350px;
+  object-fit:contain;
+}
+input[type=text]{
+  width:100%;
+  padding:10px;
+  font-size:18px;
+}
+button{
+  padding:10px 18px;
+  margin-top:15px;
+}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ==================================================
+  (1) AQUÍ PUEDES CAMBIAR EL TÍTULO
+  → Aparece grande en la página
+================================================== -->
+<h1>CONFIGURADORES DE MATE</h1>
+
+<!-- ==================================================
+  (2) AQUÍ PUEDES CAMBIAR EL SUBTÍTULO
+================================================== -->
+<h2>
+Escriba el nombre de la casilla en donde debe ir la pieza solicitada en la pregunta, para que la posición sea mate inmediato. Nota: si hay más de una respuesta, separar con ESPACIO y priorizar por columna y primer y luego por fila, ejemplo: a2 a5 b5 c3
+</h2>
+
+<div id="timer">00:00</div>
+
+<!-- ==================================================
+  PANTALLA DE INICIO (NO TOCAR)
+================================================== -->
+<div id="startScreen">
+<p>Nombre del estudiante:</p>
+<input type="text" id="studentName">
+<br><br>
+<button onclick="startQuiz()">Comenzar</button>
+</div>
+
+<!-- ==================================================
+  QUIZ (NO TOCAR)
+================================================== -->
+<div id="quizScreen" class="hidden">
+<h3 id="questionNumber"></h3>
+<img id="questionImage">
+<p id="questionText"></p>
+
+<p>Escriba la respuesta:</p>
+<input type="text" id="textAnswer">
+
+<button onclick="nextQuestion()">Siguiente</button>
+</div>
+
+<!-- ==================================================
+  RESULTADOS (NO TOCAR)
+================================================== -->
+<div id="resultScreen" class="hidden">
+<h2>Resultados</h2>
+<p id="finalName"></p>
+<p id="finalScore"></p>
+
+<h3>Detalle</h3>
+<div id="review"></div>
+</div>
+
+</div>
+
+<script>
+
+/************************************************
+  (3) AQUÍ PUEDES CAMBIAR EL TIEMPO
+************************************************/
+
+// ⏱️ TIEMPO TOTAL EN SEGUNDOS
+// 600  = 10 minutos
+// 900  = 15 minutos
+// 1200 = 20 minutos
+const TOTAL_TIME = 7200;
+
+/************************************************
+  PREGUNTAS
+  (Ya sabes cómo cambiarlas 👍)
+************************************************/
+
+const questions = [
+
+{
+  image:"img/p01.png",
+  text:"1. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"b5"
+},
+
+{
+  image:"img/p02.png",
+  text:"2. Indique el nombre de la casilla donde se debe colocar una DAMA NEGRA para que la posición sea mate inmediato",
+  answer:"b2"
+},
+
+{
+  image:"img/p03.png",
+  text:"3. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"g7"
+},
+
+{
+  image:"img/p04.png",
+  text:"4. Indique el nombre de la casilla donde se debe colocar una DAMA NEGRA para que la posición sea mate inmediato",
+  answer:"g2"
+},
+
+{
+  image:"img/p05.png",
+  text:"5. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"b8"
+},
+
+{
+  image:"img/p06.png",
+  text:"6. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"g7"
+},
+
+{
+  image:"img/p07.png",
+  text:"7. Indique el nombre de la casilla donde se debe colocar una TORRE BLANCA para que la posición sea mate inmediato",
+  answer:"f8"
+},
+
+{
+  image:"img/p08.png",
+  text:"8. Indique el nombre de la casilla donde se debe colocar una TORRE BLANCA para que la posición sea mate inmediato",
+  answer:"e7"
+},
+
+{
+  image:"img/p09.png",
+  text:"9. Indique el nombre de la casilla donde se debe colocar una DAMA NEGRA para que la posición sea mate inmediato",
+  answer:"f4"
+},
+
+{
+  image:"img/p10.png",
+  text:"10. Indique el nombre de la casilla donde se debe colocar un ALFIL BLANCO para que la posición sea mate inmediato",
+  answer:"g7"
+},
+
+{
+  image:"img/p11.png",
+  text:"11. Indique el nombre de la casilla donde se debe colocar un PEÓN BLANCO para que la posición sea mate inmediato",
+  answer:"b7"
+},
+
+{
+  image:"img/p12.png",
+  text:"12. Indique el nombre de la casilla donde se debe colocar una DAMA NEGRA para que la posición sea mate inmediato",
+  answer:"h1"
+},
+
+{
+  image:"img/p13.png",
+  text:"13. Indique el nombre de la casilla donde se debe colocar una TORRE NEGRA para que la posición sea mate inmediato",
+  answer:"h1"
+},
+
+{
+  image:"img/p14.png",
+  text:"14. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"a8 b7"
+},
+
+{
+  image:"img/p15.png",
+  text:"15. Indique el nombre de la casilla donde se debe colocar un ALFIL BLANCO para que la posición sea mate inmediato",
+  answer:"a2 b3 c4"
+},
+
+{
+  image:"img/p16.png",
+  text:"16. Indique el nombre de la casilla donde se debe colocar un CABALLO BLANCO para que la posición sea mate inmediato",
+  answer:"h6"
+},
+
+{
+  image:"img/p17.png",
+  text:"17. Indique el nombre de la casilla donde se debe colocar una TORRE BLANCA para que la posición sea mate inmediato",
+  answer:"a8 b8 c8 d8 e8 h8"
+},
+
+{
+  image:"img/p18.png",
+  text:"18. Indique el nombre de la casilla donde se debe colocar un CABALLO NEGRO para que la posición sea mate inmediato",
+  answer:"f2"
+},
+
+{
+  image:"img/p19.png",
+  text:"19. Indique el nombre de la casilla donde se debe colocar un ALFIL NEGRO para que la posición sea mate inmediato",
+  answer:"c3 d4 e5 f6 g7 h8"
+},
+
+{
+  image:"img/p20.png",
+  text:"20. Indique el nombre de la casilla donde se debe colocar una TORRE NEGRA para que la posición sea mate inmediato",
+  answer:"e3"
+},
+
+{
+  image:"img/p21.png",
+  text:"21. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"c8"
+},
+
+{
+  image:"img/p22.png",
+  text:"23. Indique el nombre de la casilla donde se debe colocar una DAMA BLANCA para que la posición sea mate inmediato",
+  answer:"f8"
+},
+
+{
+  image:"img/p23.png",
+  text:"24. Indique el nombre de la casilla donde se debe colocar un ALFIL BLANCO para que la posición sea mate inmediato",
+  answer:"h7"
+},
+
+{
+  image:"img/p24.png",
+  text:"24. Indique el nombre de la casilla donde se debe colocar un ALFIL NEGRO para que la posición sea mate inmediato",
+  answer:"e1 f2"
+}
+
+];
+
+/************************************************
+  NO TOCAR DESDE AQUÍ
+************************************************/
+
+let currentQuestion = 0;
+let answers = [];
+let time = TOTAL_TIME;
+let timer;
+let student = "";
+
+function startQuiz(){
+  student = document.getElementById("studentName").value;
+  if(student === ""){
+    alert("Ingrese su nombre");
+    return;
+  }
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  startTimer();
+  loadQuestion();
+}
+
+function startTimer(){
+  updateTimer();
+  timer = setInterval(() => {
+    time--;
+    updateTimer();
+    if(time <= 0) finishQuiz();
+  },1000);
+}
+
+function updateTimer(){
+  let m = Math.floor(time/60);
+  let s = time % 60;
+  document.getElementById("timer").innerText =
+    `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function loadQuestion(){
+  let q = questions[currentQuestion];
+  document.getElementById("questionNumber").innerText =
+    `Pregunta ${currentQuestion+1} de ${questions.length}`;
+  document.getElementById("questionImage").src = q.image;
+  document.getElementById("questionText").innerText = q.text;
+  document.getElementById("textAnswer").value = "";
+}
+
+function normalize(t){
+  return t.trim().toLowerCase();
+}
+
+function nextQuestion(){
+  let val = document.getElementById("textAnswer").value;
+  if(val === ""){
+    alert("Escriba una respuesta");
+    return;
+  }
+  answers[currentQuestion] = val;
+  currentQuestion++;
+  if(currentQuestion >= questions.length){
+    finishQuiz();
+  } else {
+    loadQuestion();
+  }
+}
+
+function finishQuiz(){
+  clearInterval(timer);
+
+  let score = 0;
+  questions.forEach((q,i)=>{
+    if(normalize(q.answer) === normalize(answers[i])) score++;
+  });
+
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  document.getElementById("finalName").innerText = "Nombre: " + student;
+  document.getElementById("finalScore").innerText =
+    `Puntaje: ${score}/${questions.length}`;
+
+  let review = document.getElementById("review");
+  review.innerHTML = "";
+
+  questions.forEach((q,i)=>{
+    let ok = normalize(q.answer) === normalize(answers[i]);
+    let p = document.createElement("p");
+    p.innerText =
+      `Pregunta ${i+1}: ${ok ? "Correcta" : "Incorrecta"} | Alumno: ${answers[i]} | Correcta: ${q.answer}`;
+    p.style.color = ok ? "green" : "red";
+    review.appendChild(p);
+  });
+}
+
+</script>
+
+</body>
+</html>
